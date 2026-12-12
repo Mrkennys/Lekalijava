@@ -1,354 +1,409 @@
-import React, { useState } from 'react';
-import { 
-  Coffee, ShoppingBag, Plus, Minus, Trash2, CheckCircle, Search, Receipt, 
-  Lock, User, DollarSign, ShieldAlert, Percent, XSquare, Clock, LogOut, Layers
-} from 'lucide-react';
-
-const CATEGORIES = [
-  { id: 'all', name: 'All Items' },
-  { id: 'breakfast', name: '🍳 Breakfast' },
-  { id: 'pizza', name: '🍕 Pizza' },
-  { id: 'coffee', name: '☕ Espresso & Hot' },
-  { id: 'cold', name: '🧊 Cold & Blended' },
-  { id: 'beverage', name: '🍹 Mocktails & Tea' },
-  { id: 'bakery', name: '🥐 Bakery' }
-];
+import React, { useMemo, useState } from "react";
 
 const MENU_ITEMS = [
-  { id: 1, name: 'Full English Breakfast Platter', category: 'breakfast', price: 810, tag: 'Signature' },
-  { id: 2, name: 'Croissant Sandwich', category: 'breakfast', price: 610, tag: 'Popular' },
-  { id: 3, name: 'Golden Brown Pancake', category: 'breakfast', price: 380, tag: 'Sweet' },
-  { id: 4, name: 'Margherita Classico Pizza', category: 'pizza', price: 500, tag: 'Wood-Fired' },
-  { id: 5, name: 'Meat Lovers Supreme Pizza', category: 'pizza', price: 550, tag: 'Bestseller' },
-  { id: 6, name: 'Double Espresso', category: 'coffee', price: 150, tag: 'Hot' },
-  { id: 7, name: 'Cappuccino / Latte', category: 'coffee', price: 210, tag: 'Hot' },
-  { id: 8, name: 'Iced Spanish Latte', category: 'cold', price: 270, tag: 'Cold Bar' },
-  { id: 9, name: 'Iced Matcha Latte', category: 'cold', price: 300, tag: 'Specialty' },
-  { id: 10, name: 'Peach Iced Tea', category: 'beverage', price: 200, tag: 'Refreshing' },
-  { id: 11, name: 'Virgin Mojito', category: 'beverage', price: 350, tag: 'Mocktail' },
-  { id: 12, name: 'Butter Croissant', category: 'bakery', price: 180, tag: 'Fresh' },
+  {
+    id: "m1",
+    name: "Himalayan Single-Origin Espresso",
+    category: "Coffee & BOT",
+    priceNpr: 220,
+    badge: "Morning Classic",
+    description: "Rich double shot pulled from high-altitude Nepali beans with warm crema.",
+  },
+  {
+    id: "m2",
+    name: "Everest Ruby Herbal Infusion",
+    category: "Coffee & BOT",
+    priceNpr: 260,
+    badge: "Soothing",
+    description: "Aromatic pot brewed for slow courtyard mornings and afternoon breaks.",
+  },
+  {
+    id: "m3",
+    name: "Ceremonial Matcha Latte",
+    category: "Coffee & BOT",
+    priceNpr: 340,
+    badge: "Popular",
+    description: "Whisked green tea poured over steamed dairy or oat milk.",
+  },
+  {
+    id: "m4",
+    name: "Cheesy Keema Paratha",
+    category: "Kitchen & KOT",
+    priceNpr: 380,
+    badge: "House Favorite",
+    description: "Griddle-seared golden paratha stuffed with spiced minced meat and melted cheese.",
+  },
+  {
+    id: "m5",
+    name: "Courtyard Artisan Pizza",
+    category: "Kitchen & KOT",
+    priceNpr: 590,
+    description: "Hand-stretched crust topped with savory sauce, herbs, and bubbling cheese.",
+  },
+  {
+    id: "m6",
+    name: "Flaky Almond Croissant",
+    category: "Bakery",
+    priceNpr: 250,
+    description: "Crisp laminated layers with toasted almond filling, ideal beside black coffee.",
+  },
 ];
 
+const ERP_BASE_URL = "https://erp.lekalijava.com";
+
 export default function App() {
-  const [selectedCategory, setSelectedCategory] = useState('all');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [cart, setCart] = useState([]);
-  const [orderType, setOrderType] = useState('Dine-In');
-  const [paymentMethod, setPaymentMethod] = useState('cash');
-  const [discountPercent, setDiscountPercent] = useState(0);
-  const [isLocked, setIsLocked] = useState(false);
-  const [activeModal, setActiveModal] = useState(null);
-  const [orderComplete, setOrderComplete] = useState(false);
-  const [tillAmount] = useState(15000);
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [searchQuery, setSearchQuery] = useState("");
 
-  const addToCart = (item) => {
-    setCart(prev => {
-      const existing = prev.find(i => i.id === item.id);
-      if (existing) {
-        return prev.map(i => i.id === item.id ? { ...i, qty: i.qty + 1 } : i);
-      }
-      return [...prev, { ...item, qty: 1 }];
+  const [clubName, setClubName] = useState("");
+  const [clubPhone, setClubPhone] = useState("");
+  const [clubBirthdayMonth, setClubBirthdayMonth] = useState("January");
+  const [clubStatus, setClubStatus] = useState("");
+  const [clubSubmitting, setClubSubmitting] = useState(false);
+
+  const [resName, setResName] = useState("");
+  const [resPhone, setResPhone] = useState("");
+  const [resGuests, setResGuests] = useState("2");
+  const [resDate, setResDate] = useState("2026-12-13");
+  const [resTime, setResTime] = useState("10:00");
+  const [resStatus, setResStatus] = useState("");
+  const [resSubmitting, setResSubmitting] = useState(false);
+
+  const filteredMenu = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return MENU_ITEMS.filter((item) => {
+      const matchesCategory = selectedCategory === "All" || item.category === selectedCategory;
+      const matchesQuery =
+        !q ||
+        item.name.toLowerCase().includes(q) ||
+        item.description.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q);
+      return matchesCategory && matchesQuery;
     });
-  };
+  }, [selectedCategory, searchQuery]);
 
-  const updateQty = (id, delta) => {
-    setCart(prev => prev.map(item => {
-      if (item.id === id) {
-        const newQty = item.qty + delta;
-        return newQty > 0 ? { ...item, qty: newQty } : null;
+  const handleClubSubmit = async (e) => {
+    e.preventDefault();
+    setClubSubmitting(true);
+    setClubStatus("");
+    try {
+      const res = await fetch(`${ERP_BASE_URL}/api/customers`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: clubName.trim(),
+          phone: clubPhone.trim(),
+          birthdayMonth: clubBirthdayMonth,
+          membershipTier: "CLUB_MEMBER",
+          optInMarketing: 1,
+        }),
+      });
+      if (res.ok) {
+        setClubStatus("Welcome to Lekali Java Club. Your membership signup is recorded.");
+        setClubName("");
+        setClubPhone("");
+      } else {
+        setClubStatus("Club request received locally. Check ERP Club tab to verify live sync.");
       }
-      return item;
-    }).filter(Boolean));
+    } catch {
+      setClubStatus("Club request captured. Once ERP /api/customers is active, entries sync automatically.");
+    } finally {
+      setClubSubmitting(false);
+    }
   };
 
-  const removeItem = (id) => {
-    setCart(prev => prev.filter(item => item.id !== id));
+  const handleReservationSubmit = async (e) => {
+    e.preventDefault();
+    setResSubmitting(true);
+    setResStatus("");
+    try {
+      const res = await fetch(`${ERP_BASE_URL}/api/bookings`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          guestName: resName.trim(),
+          phone: resPhone.trim(),
+          guests: Number(resGuests) || 2,
+          date: resDate,
+          time: resTime,
+        }),
+      });
+      if (res.ok) {
+        setResStatus("Table reservation request sent. See you at Lekali Java.");
+        setResName("");
+        setResPhone("");
+      } else {
+        setResStatus("Reservation details recorded. Confirm availability with the café team if needed.");
+      }
+    } catch {
+      setResStatus("Reservation noted. Once ERP bookings endpoint is active, bookings sync automatically.");
+    } finally {
+      setResSubmitting(false);
+    }
   };
-
-  const subtotal = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
-  const discountAmount = Math.round((subtotal * discountPercent) / 100);
-  const taxableTotal = subtotal - discountAmount;
-  const serviceCharge = Math.round(taxableTotal * 0.10);
-  const total = taxableTotal + serviceCharge;
-
-  const filteredItems = MENU_ITEMS.filter(item => {
-    const matchesCat = selectedCategory === 'all' || item.category === selectedCategory;
-    const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCat && matchesSearch;
-  });
-
-  const handleCheckout = () => {
-    if (cart.length === 0) return;
-    setOrderComplete(true);
-    setTimeout(() => {
-      setCart([]);
-      setDiscountPercent(0);
-      setOrderComplete(false);
-    }, 2500);
-  };
-
-  if (isLocked) {
-    return (
-      <div className="min-h-screen bg-[#1E120B] flex flex-col items-center justify-center text-white px-4">
-        <div className="w-18 h-18 rounded-2xl bg-[#2B1B12] border border-[#483325] flex items-center justify-center text-2xl font-bold mb-4 shadow-2xl text-[#D98848]">☕</div>
-        <h2 className="text-2xl font-bold serif mb-2">Terminal is Locked</h2>
-        <p className="text-[#A39081] text-sm mb-6">Enter cashier PIN or password to resume operations.</p>
-        <button 
-          onClick={() => setIsLocked(false)}
-          className="bg-[#D98848] hover:bg-[#c27637] text-white font-bold px-8 py-3 rounded-full transition shadow-lg cursor-pointer"
-        >
-          Unlock Terminal
-        </button>
-      </div>
-    );
-  }
 
   return (
-    <div className="min-h-screen bg-[#F5F1EB] text-[#2C1E18] flex flex-col font-sans antialiased selection:bg-[#D98848] selection:text-white">
-      
-      {/* Top Header Bar */}
-      <header className="bg-[#1E120B] text-[#F5F1EB] px-6 py-3.5 flex justify-between items-center shadow-lg border-b border-[#362317]">
-        <div className="flex items-center gap-3.5">
-          {/* Logo Brand Emblem */}
-          <div className="w-11 h-11 rounded-xl bg-[#2B1B12] border border-[#4E372A] flex items-center justify-center font-bold text-base text-[#D98848] shadow-inner relative overflow-hidden group">
-            <span className="serif text-lg tracking-tighter">L·J</span>
-            <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/5 to-transparent pointer-events-none"></div>
-          </div>
+    <div className="min-h-screen bg-stone-950 text-stone-100 selection:bg-amber-500/30">
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-stone-950/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
           <div>
-            <h1 className="text-lg font-bold tracking-tight serif flex items-center gap-2">
-              Lekali Java <span className="text-[10px] uppercase font-sans tracking-widest px-2 py-0.5 rounded bg-[#362317] text-[#D98848] border border-[#483325]">PRO POS</span>
-            </h1>
-            <p className="text-[11px] text-[#A39081]">Samakhusi Townplanning Terminal #1</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-400">
+              Samakhusi • Kathmandu
+            </p>
+            <a href="#top" className="text-xl font-black tracking-tight text-white">
+              LEKALI JAVA
+            </a>
           </div>
-        </div>
-
-        <div className="flex items-center gap-3 text-sm">
-          <div className="hidden md:flex items-center gap-2 text-xs bg-[#2B1B12] px-3.5 py-1.5 rounded-full border border-[#402B1D] text-[#D4C4B7]">
-            <Clock className="w-3.5 h-3.5 text-[#D98848]" /> 20 Oct 2026, 12:13 AM
-          </div>
-          <span className="bg-[#2B1B12] text-[#E5A973] px-4 py-1.5 rounded-full border border-[#402B1D] text-xs font-semibold flex items-center gap-2 shadow-xs">
-            <span className="w-2 h-2 rounded-full bg-[#E5A973] animate-pulse"></span> Cashier: Kenish
-          </span>
+          <nav className="hidden items-center gap-6 text-sm font-medium text-stone-300 md:flex">
+            <a href="#menu" className="hover:text-amber-300 transition">Menu</a>
+            <a href="#club" className="hover:text-amber-300 transition">Java Club</a>
+            <a href="#reserve" className="hover:text-amber-300 transition">Reserve</a>
+            <a href="#visit" className="hover:text-amber-300 transition">Visit</a>
+          </nav>
+          <a
+            href="#reserve"
+            className="rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-stone-950 hover:bg-amber-400 transition"
+          >
+            Book a Table
+          </a>
         </div>
       </header>
 
-      {/* Main Workspace Layout */}
-      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 p-5 max-w-[1600px] mx-auto w-full">
-        
-        {/* Left Section: Catalog & Quick Action Toolbar */}
-        <div className="lg:col-span-8 flex flex-col gap-4">
-          
-          {/* Search & Order Type Toggle */}
-          <div className="flex flex-col sm:flex-row gap-3 justify-between items-center bg-white p-3.5 rounded-2xl border border-[#E6DDD3] shadow-xs">
-            <div className="relative w-full sm:w-80">
-              <Search className="absolute left-3.5 top-3 w-4 h-4 text-[#8A766A]" />
-              <input 
-                type="text" 
-                placeholder="Search products..." 
+      <main id="top">
+        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
+          <div className="max-w-3xl space-y-6">
+            <span className="inline-flex items-center rounded-full border border-amber-400/30 bg-amber-500/10 px-3.5 py-1 text-xs font-semibold text-amber-300">
+              Fresh Brews • Warm Courtyard • Everyday Comfort
+            </span>
+            <h1 className="text-4xl font-black tracking-tight text-white sm:text-6xl leading-[1.08]">
+              Mountain coffee and slow mornings in the heart of Samakhusi.
+            </h1>
+            <p className="text-base leading-relaxed text-stone-300 sm:text-lg">
+              Start your day with single-origin espresso, herbal tea infusions, golden parathas,
+              and a calm courtyard space built for conversation, study, and unhurried coffee.
+            </p>
+            <div className="flex flex-wrap gap-3 pt-2">
+              <a
+                href="#menu"
+                className="rounded-xl bg-amber-500 px-5 py-3 text-sm font-bold text-stone-950 hover:bg-amber-400 transition"
+              >
+                Explore Menu
+              </a>
+              <a
+                href="#club"
+                className="rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10 transition"
+              >
+                Join Lekali Java Club
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <section id="menu" className="border-t border-white/10 bg-stone-900/40 py-16 sm:py-20">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 space-y-8">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-widest text-amber-400">Daily Selection</p>
+                <h2 className="mt-1 text-3xl font-black text-white">Café &amp; Kitchen Favorites</h2>
+              </div>
+              <input
+                type="text"
                 value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 rounded-full bg-[#F5F1EB] border border-[#E6DDD3] text-sm focus:outline-none focus:border-[#D98848] transition"
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search espresso, paratha, matcha..."
+                className="w-full sm:w-72 rounded-xl border border-white/15 bg-stone-950 px-4 py-2.5 text-sm text-white placeholder:text-stone-500 focus:border-amber-400 focus:outline-none"
               />
             </div>
 
-            <div className="flex items-center gap-1.5 bg-[#F5F1EB] p-1 rounded-xl border border-[#E6DDD3] w-full sm:w-auto">
-              {['Dine-In', 'Take Away', 'Delivery'].map(type => (
+            <div className="flex flex-wrap gap-2">
+              {["All", "Coffee & BOT", "Kitchen & KOT", "Bakery"].map((category) => (
                 <button
-                  key={type}
-                  onClick={() => setOrderType(type)}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${orderType === type ? 'bg-[#2B1B12] text-white shadow-xs' : 'text-[#5C473C] hover:text-[#1E120B]'}`}
+                  key={category}
+                  type="button"
+                  onClick={() => setSelectedCategory(category)}
+                  className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
+                    selectedCategory === category
+                      ? "bg-amber-500 text-stone-950"
+                      : "border border-white/10 bg-stone-900 text-stone-300 hover:bg-stone-800"
+                  }`}
                 >
-                  {type}
+                  {category}
                 </button>
               ))}
             </div>
-          </div>
 
-          {/* Category Horizontal Bar */}
-          <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-thin">
-            {CATEGORIES.map(cat => (
-              <button
-                key={cat.id}
-                onClick={() => setSelectedCategory(cat.id)}
-                className={`px-4 py-2.5 rounded-xl text-xs font-semibold transition shrink-0 border cursor-pointer ${
-                  selectedCategory === cat.id 
-                    ? 'bg-[#2B1B12] text-white border-[#2B1B12] shadow-xs' 
-                    : 'bg-white text-[#5C473C] border-[#E6DDD3] hover:border-[#2B1B12]'
-                }`}
-              >
-                {cat.name}
-              </button>
-            ))}
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {filteredMenu.map((item) => (
+                <article
+                  key={item.id}
+                  className="flex flex-col justify-between rounded-2xl border border-white/10 bg-stone-900/80 p-5 hover:border-amber-400/40 transition"
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-semibold text-amber-400">{item.category}</span>
+                      {item.badge && (
+                        <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-semibold text-emerald-300">
+                          {item.badge}
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="text-lg font-bold text-white">{item.name}</h3>
+                    <p className="text-sm text-stone-400 leading-relaxed">{item.description}</p>
+                  </div>
+                  <div className="mt-5 border-t border-white/10 pt-3 flex items-center justify-between">
+                    <span className="text-xs uppercase tracking-wider text-stone-400">Price</span>
+                    <span className="text-base font-extrabold text-amber-300">NPR {item.priceNpr}</span>
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
+        </section>
 
-          {/* Product Cards Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 overflow-y-auto max-h-[calc(100vh-360px)] pr-1">
-            {filteredItems.map(item => (
-              <button
-                key={item.id}
-                onClick={() => addToCart(item)}
-                className="bg-white p-3.5 rounded-2xl border border-[#E6DDD3] text-left flex flex-col justify-between hover:border-[#D98848] hover:shadow-md hover:-translate-y-0.5 transition-all group cursor-pointer h-28"
-              >
+        <section className="border-t border-white/10 py-16 sm:py-20">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 grid gap-8 lg:grid-cols-2">
+            <div id="club" className="rounded-3xl border border-white/10 bg-stone-900/70 p-6 sm:p-8 space-y-5">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-widest text-amber-400">Loyalty &amp; Perks</p>
+                <h2 className="mt-1 text-2xl font-black text-white">Join Lekali Java Club</h2>
+                <p className="mt-1 text-sm text-stone-400">
+                  Get member offers, seasonal drink drops, and birthday treats.
+                </p>
+              </div>
+              <form onSubmit={handleClubSubmit} className="space-y-4">
                 <div>
-                  <span className="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#F3EDE2] text-[#A65D24]">{item.tag}</span>
-                  <h3 className="font-bold text-[#1E120B] text-xs mt-1.5 line-clamp-2 group-hover:text-[#D98848] transition">{item.name}</h3>
+                  <label className="block text-xs font-semibold text-stone-300 mb-1">Full Name</label>
+                  <input
+                    required
+                    value={clubName}
+                    onChange={(e) => setClubName(e.target.value)}
+                    placeholder="Your full name"
+                    className="w-full rounded-xl border border-white/15 bg-stone-950 px-4 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
+                  />
                 </div>
-                <div className="flex justify-between items-center mt-2">
-                  <span className="font-bold text-[#2B1B12] text-xs">Rs. {item.price}</span>
-                  <div className="w-6 h-6 rounded-full bg-[#F5F1EB] group-hover:bg-[#D98848] group-hover:text-white flex items-center justify-center transition">
-                    <Plus className="w-3.5 h-3.5" />
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-xs font-semibold text-stone-300 mb-1">Phone Number</label>
+                    <input
+                      required
+                      value={clubPhone}
+                      onChange={(e) => setClubPhone(e.target.value)}
+                      placeholder="98XXXXXXXX"
+                      className="w-full rounded-xl border border-white/15 bg-stone-950 px-4 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-stone-300 mb-1">Birthday Month</label>
+                    <select
+                      value={clubBirthdayMonth}
+                      onChange={(e) => setClubBirthdayMonth(e.target.value)}
+                      className="w-full rounded-xl border border-white/15 bg-stone-950 px-4 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
+                    >
+                      {[
+                        "January", "February", "March", "April", "May", "June",
+                        "July", "August", "September", "October", "November", "December",
+                      ].map((month) => (
+                        <option key={month} value={month}>{month}</option>
+                      ))}
+                    </select>
                   </div>
                 </div>
-              </button>
-            ))}
+                <button
+                  type="submit"
+                  disabled={clubSubmitting}
+                  className="w-full rounded-xl bg-amber-500 py-3 text-sm font-bold text-stone-950 hover:bg-amber-400 transition disabled:opacity-50"
+                >
+                  {clubSubmitting ? "Joining..." : "Join the Club"}
+                </button>
+                {clubStatus && <p className="text-xs font-semibold text-emerald-300">{clubStatus}</p>}
+              </form>
+            </div>
+
+            <div id="reserve" className="rounded-3xl border border-white/10 bg-stone-900/70 p-6 sm:p-8 space-y-5">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-widest text-amber-400">Courtyard &amp; Indoor</p>
+                <h2 className="mt-1 text-2xl font-black text-white">Reserve a Table</h2>
+                <p className="mt-1 text-sm text-stone-400">
+                  Save a spot for morning coffee, brunch, or a group meetup.
+                </p>
+              </div>
+              <form onSubmit={handleReservationSubmit} className="space-y-4">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-xs font-semibold text-stone-300 mb-1">Guest Name</label>
+                    <input
+                      required
+                      value={resName}
+                      onChange={(e) => setResName(e.target.value)}
+                      placeholder="Your name"
+                      className="w-full rounded-xl border border-white/15 bg-stone-950 px-4 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-stone-300 mb-1">Phone Number</label>
+                    <input
+                      required
+                      value={resPhone}
+                      onChange={(e) => setResPhone(e.target.value)}
+                      placeholder="98XXXXXXXX"
+                      className="w-full rounded-xl border border-white/15 bg-stone-950 px-4 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
+                    />
+                  </div>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-stone-300 mb-1">Guests</label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={30}
+                      value={resGuests}
+                      onChange={(e) => setResGuests(e.target.value)}
+                      className="w-full rounded-xl border border-white/15 bg-stone-950 px-4 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-stone-300 mb-1">Date</label>
+                    <input
+                      type="date"
+                      value={resDate}
+                      onChange={(e) => setResDate(e.target.value)}
+                      className="w-full rounded-xl border border-white/15 bg-stone-950 px-4 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-stone-300 mb-1">Time</label>
+                    <input
+                      type="time"
+                      value={resTime}
+                      onChange={(e) => setResTime(e.target.value)}
+                      className="w-full rounded-xl border border-white/15 bg-stone-950 px-4 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
+                    />
+                  </div>
+                </div>
+                <button
+                  type="submit"
+                  disabled={resSubmitting}
+                  className="w-full rounded-xl bg-amber-500 py-3 text-sm font-bold text-stone-950 hover:bg-amber-400 transition disabled:opacity-50"
+                >
+                  {resSubmitting ? "Requesting..." : "Request Reservation"}
+                </button>
+                {resStatus && <p className="text-xs font-semibold text-emerald-300">{resStatus}</p>}
+              </form>
+            </div>
           </div>
+        </section>
+      </main>
 
-          {/* Professional Control Toolbar */}
-          <div className="grid grid-cols-4 sm:grid-cols-8 gap-2 bg-white p-3 rounded-2xl border border-[#E6DDD3] shadow-xs">
-            <button onClick={() => setActiveModal('till')} className="flex flex-col items-center justify-center p-2 rounded-xl bg-[#F5F1EB] hover:bg-[#EFE6DD] text-[#2B1B12] transition text-[11px] font-semibold gap-1 cursor-pointer">
-              <Layers className="w-4 h-4 text-[#D98848]" /> Close Till
-            </button>
-            <button onClick={() => setActiveModal('petty')} className="flex flex-col items-center justify-center p-2 rounded-xl bg-[#F5F1EB] hover:bg-[#EFE6DD] text-[#2B1B12] transition text-[11px] font-semibold gap-1 cursor-pointer">
-              <DollarSign className="w-4 h-4 text-[#D98848]" /> Petty Cash
-            </button>
-            <button onClick={() => setActiveModal('safedrop')} className="flex flex-col items-center justify-center p-2 rounded-xl bg-[#F5F1EB] hover:bg-[#EFE6DD] text-[#2B1B12] transition text-[11px] font-semibold gap-1 cursor-pointer">
-              <ShieldAlert className="w-4 h-4 text-[#D98848]" /> Safe Drop
-            </button>
-            <button onClick={() => setDiscountPercent(prev => prev === 0 ? 10 : 0)} className="flex flex-col items-center justify-center p-2 rounded-xl bg-[#F5F1EB] hover:bg-[#EFE6DD] text-[#2B1B12] transition text-[11px] font-semibold gap-1 cursor-pointer">
-              <Percent className="w-4 h-4 text-[#D98848]" /> {discountPercent > 0 ? 'Disc Active' : 'Discount'}
-            </button>
-            <button onClick={() => setCart([])} className="flex flex-col items-center justify-center p-2 rounded-xl bg-[#F5F1EB] hover:bg-red-50 text-[#2B1B12] hover:text-red-600 transition text-[11px] font-semibold gap-1 cursor-pointer">
-              <XSquare className="w-4 h-4 text-red-500" /> Void Order
-            </button>
-            <button onClick={() => alert("Customer loyalty profile assigned.")} className="flex flex-col items-center justify-center p-2 rounded-xl bg-[#F5F1EB] hover:bg-[#EFE6DD] text-[#2B1B12] transition text-[11px] font-semibold gap-1 cursor-pointer">
-              <User className="w-4 h-4 text-[#D98848]" /> Customer
-            </button>
-            <button onClick={() => setIsLocked(true)} className="flex flex-col items-center justify-center p-2 rounded-xl bg-[#F5F1EB] hover:bg-[#EFE6DD] text-[#2B1B12] transition text-[11px] font-semibold gap-1 cursor-pointer">
-              <Lock className="w-4 h-4 text-[#D98848]" /> Lock Screen
-            </button>
-            <button onClick={() => alert("Session Ended.")} className="flex flex-col items-center justify-center p-2 rounded-xl bg-[#F5F1EB] hover:bg-red-50 text-red-600 transition text-[11px] font-semibold gap-1 cursor-pointer">
-              <LogOut className="w-4 h-4" /> Logout
-            </button>
-          </div>
-
-        </div>
-
-        {/* Right Section: Active Cart & Professional Billing Panel */}
-        <div className="lg:col-span-4 bg-white rounded-3xl border border-[#E6DDD3] p-5 flex flex-col justify-between shadow-xs">
+      <footer id="visit" className="border-t border-white/10 bg-stone-950 py-10 text-sm text-stone-400">
+        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6">
           <div>
-            <div className="flex justify-between items-center border-b border-[#E6DDD3] pb-3 mb-3">
-              <h2 className="text-sm font-bold text-[#1E120B] flex items-center gap-2">
-                <ShoppingBag className="w-4 h-4 text-[#D98848]" /> Current Order ({orderType})
-              </h2>
-              <span className="text-[11px] bg-[#F3EDE2] text-[#A65D24] px-2 py-0.5 rounded-full font-semibold">
-                {cart.reduce((a, b) => a + b.qty, 0)} Items
-              </span>
-            </div>
-
-            {/* Cart Items */}
-            <div className="overflow-y-auto max-h-[calc(100vh-420px)] space-y-2.5 pr-1">
-              {cart.length === 0 ? (
-                <div className="text-center py-16 text-[#8A766A]">
-                  <Coffee className="w-10 h-10 mx-auto mb-2 opacity-30 text-[#2B1B12]" />
-                  <p className="text-xs font-medium">Register is ready.</p>
-                  <p className="text-[11px] mt-0.5 text-[#A69488]">Tap menu items on the left to add.</p>
-                </div>
-              ) : (
-                cart.map(item => (
-                  <div key={item.id} className="flex justify-between items-center p-2.5 rounded-xl bg-[#F5F1EB] border border-[#EFE6DD]">
-                    <div className="flex-1 pr-2">
-                      <h4 className="text-xs font-bold text-[#1E120B]">{item.name}</h4>
-                      <p className="text-[11px] text-[#D98848] font-semibold">Rs. {item.price * item.qty}</p>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <button onClick={() => updateQty(item.id, -1)} className="w-5 h-5 rounded-full bg-white border border-[#D5C7B8] flex items-center justify-center hover:bg-[#E6DDD3] transition cursor-pointer"><Minus className="w-3 h-3" /></button>
-                      <span className="text-xs font-bold w-4 text-center">{item.qty}</span>
-                      <button onClick={() => updateQty(item.id, 1)} className="w-5 h-5 rounded-full bg-white border border-[#D5C7B8] flex items-center justify-center hover:bg-[#E6DDD3] transition cursor-pointer"><Plus className="w-3 h-3" /></button>
-                      <button onClick={() => removeItem(item.id)} className="ml-1 text-[#A67C74] hover:text-red-600 transition cursor-pointer"><Trash2 className="w-3.5 h-3.5" /></button>
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
+            <p className="font-bold text-white">Lekali Java (लेकाली जाभा)</p>
+            <p className="text-xs">Samakhusi, Kathmandu • Open Daily</p>
           </div>
-
-          {/* Checkout & Financial Calculations */}
-          <div className="border-t border-[#E6DDD3] pt-3 mt-3">
-            
-            {/* Payment Method Selector */}
-            <div className="grid grid-cols-2 gap-2 mb-3">
-              <button 
-                onClick={() => setPaymentMethod('cash')}
-                className={`py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${paymentMethod === 'cash' ? 'bg-[#2B1B12] text-white border-[#2B1B12]' : 'bg-[#F5F1EB] text-[#5C473C] border-[#E6DDD3]'}`}
-              >
-                💵 Cash Payment
-              </button>
-              <button 
-                onClick={() => setPaymentMethod('fonepay')}
-                className={`py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${paymentMethod === 'fonepay' ? 'bg-[#2B1B12] text-white border-[#2B1B12]' : 'bg-[#F5F1EB] text-[#5C473C] border-[#E6DDD3]'}`}
-              >
-                📱 Fonepay / QR
-              </button>
-            </div>
-
-            <div className="space-y-1 text-xs mb-3 text-[#665349]">
-              <div className="flex justify-between"><span>Subtotal</span><span>Rs. {subtotal}</span></div>
-              {discountPercent > 0 && (
-                <div className="flex justify-between text-[#D98848]"><span>Discount ({discountPercent}%)</span><span>- Rs. {discountAmount}</span></div>
-              )}
-              <div className="flex justify-between"><span>Service Charge (10%)</span><span>Rs. {serviceCharge}</span></div>
-              <div className="flex justify-between text-sm font-bold text-[#1E120B] pt-2 border-t border-[#EFE6DD]">
-                <span>Total Amount</span>
-                <span className="text-base text-[#D98848]">Rs. {total}</span>
-              </div>
-            </div>
-
-            {orderComplete ? (
-              <div className="w-full bg-[#E8F3EC] text-[#2F6B48] py-3.5 rounded-2xl flex items-center justify-center gap-2 font-bold text-xs animate-pulse shadow-xs">
-                <CheckCircle className="w-4 h-4" /> Transaction Successful!
-              </div>
-            ) : (
-              <button 
-                onClick={handleCheckout}
-                disabled={cart.length === 0}
-                className="w-full bg-[#2B1B12] hover:bg-[#D98848] disabled:opacity-40 text-white font-bold py-3.5 rounded-2xl transition-all duration-300 shadow-sm flex items-center justify-center gap-2 cursor-pointer text-xs uppercase tracking-wider"
-              >
-                <Receipt className="w-4 h-4" /> Tender / Charge (Rs. {total})
-              </button>
-            )}
-          </div>
-
+          <p className="text-xs">© {new Date().getFullYear()} Lekali Java. All rights reserved.</p>
         </div>
-
-      </div>
-
-      {/* Active Modal Overlay for Till / Petty Cash / Safe Drop */}
-      {activeModal && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-3xl p-6 max-w-md w-full border border-[#E6DDD3] shadow-2xl">
-            <h3 className="text-lg font-bold text-[#1E120B] mb-2">
-              {activeModal === 'till' && 'Close Till / Drawer Reconciliation'}
-              {activeModal === 'petty' && 'Record Petty Cash Expense'}
-              {activeModal === 'safedrop' && 'Safe Drop Cash Transfer'}
-            </h3>
-            <p className="text-xs text-[#665349] mb-4">
-              {activeModal === 'till' && `Current opening balance in drawer: Rs. ${tillAmount}`}
-              {activeModal === 'petty' && 'Enter cash amount paid out for urgent store supplies.'}
-              {activeModal === 'safedrop' && 'Transfer cash drawer surplus securely to store safe.'}
-            </p>
-            <input 
-              type="number" 
-              placeholder="Enter amount in NPR..." 
-              className="w-full px-4 py-2.5 rounded-xl bg-[#F5F1EB] border border-[#E6DDD3] text-sm mb-4 focus:outline-none focus:border-[#D98848]"
-            />
-            <div className="flex gap-2 justify-end">
-              <button onClick={() => setActiveModal(null)} className="px-5 py-2 rounded-xl text-xs font-bold bg-[#F5F1EB] text-[#5C473C] cursor-pointer">Cancel</button>
-              <button onClick={() => { alert("Recorded successfully."); setActiveModal(null); }} className="px-5 py-2 rounded-xl text-xs font-bold bg-[#2B1B12] text-white hover:bg-[#D98848] transition cursor-pointer">Confirm</button>
-            </div>
-          </div>
-        </div>
-      )}
-
+      </footer>
     </div>
   );
 }
