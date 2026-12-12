@@ -1103,6 +1103,32 @@ const MENU_ITEMS = [
 
 const ERP_BASE_URL = "https://erp.lekalijava.com";
 
+function LekaliLogo({ className = "h-10 w-10" }) {
+  return (
+    <svg
+      viewBox="0 0 64 64"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-label="Lekali Java Logo"
+    >
+      <rect x="4" y="4" width="56" height="56" rx="18" fill="#5C3A21" />
+      <rect x="7" y="7" width="50" height="50" rx="15" stroke="#E8C9A0" strokeOpacity="0.45" strokeWidth="1.5" />
+      <path
+        d="M19 36C19 25.5 27.5 18 39 18H45V23C45 33.5 36.5 41 25 41H19V36Z"
+        fill="#FBF7F0"
+      />
+      <path
+        d="M22 38C27.5 33 34 27.5 42 21"
+        stroke="#5C3A21"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+      />
+      <circle cx="44" cy="43" r="4" fill="#D49B54" />
+    </svg>
+  );
+}
+
 export default function App() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
@@ -1196,55 +1222,75 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-stone-950 text-stone-100 selection:bg-amber-500/30">
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-stone-950/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-400">
-              Samakhusi Townplanning, KTM • Open Daily 05:30 AM – 10:00 PM
-            </p>
-            <a href="#top" className="text-xl font-black tracking-tight text-white">
-              LEKALI JAVA
-            </a>
-          </div>
-          <nav className="hidden items-center gap-6 text-sm font-medium text-stone-300 md:flex">
-            <a href="#menu" className="hover:text-amber-300 transition">Menu</a>
-            <a href="#club" className="hover:text-amber-300 transition">Java Club</a>
-            <a href="#reserve" className="hover:text-amber-300 transition">Reserve</a>
-            <a href="#visit" className="hover:text-amber-300 transition">Visit</a>
+    <div className="min-h-screen bg-gradient-to-b from-[#FAF6EF] via-[#F5EFE4] to-[#EFE7D8] text-stone-900 selection:bg-amber-200/80 relative overflow-x-hidden">
+      {/* Soft Ambient Glass Orbs */}
+      <div className="pointer-events-none fixed -top-28 -left-24 h-96 w-96 rounded-full bg-amber-300/30 blur-3xl" />
+      <div className="pointer-events-none fixed top-1/3 -right-24 h-96 w-96 rounded-full bg-orange-200/35 blur-3xl" />
+      <div className="pointer-events-none fixed bottom-10 left-1/4 h-80 w-80 rounded-full bg-stone-300/30 blur-3xl" />
+
+      {/* iOS Frosted Top Bar */}
+      <header className="sticky top-0 z-30 border-b border-stone-900/10 bg-[#FAF6EF]/75 backdrop-blur-xl shadow-sm">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
+          <a href="#top" className="flex items-center gap-3 group">
+            <LekaliLogo className="h-10 w-10 shadow-sm ios-btn" />
+            <div>
+              <span className="block text-lg font-bold tracking-tight text-stone-900">
+                Lekali Java
+              </span>
+              <span className="block text-[11px] font-medium text-stone-500">
+                Samakhusi • 05:30 AM – 10:00 PM
+              </span>
+            </div>
+          </a>
+
+          <nav className="hidden items-center gap-6 text-sm font-medium text-stone-700 md:flex">
+            <a href="#menu" className="hover:text-amber-800 transition">Menu</a>
+            <a href="#club" className="hover:text-amber-800 transition">Java Club</a>
+            <a href="#reserve" className="hover:text-amber-800 transition">Reserve</a>
+            <a href="#visit" className="hover:text-amber-800 transition">Visit</a>
           </nav>
+
           <a
             href="#reserve"
-            className="rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-stone-950 hover:bg-amber-400 transition"
+            className="ios-btn rounded-full bg-[#4A2E1B] px-4 py-2 text-xs font-semibold text-[#FAF6EF] shadow-sm hover:bg-[#3A2314]"
           >
             Book a Table
           </a>
         </div>
       </header>
 
-      <main id="top">
-        <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
-          <div className="max-w-3xl space-y-6">
-            <span className="inline-flex items-center rounded-full border border-amber-400/30 bg-amber-500/10 px-3.5 py-1 text-xs font-semibold text-amber-300">
-              Est. 2024 • Fresh Ingredients, Great Experience
-            </span>
-            <h1 className="text-4xl font-black tracking-tight text-white sm:text-6xl leading-[1.08]">
+      <main id="top" className="relative z-10">
+        {/* Classic Glass Hero */}
+        <section className="mx-auto max-w-6xl px-4 pt-12 pb-14 sm:px-6 sm:pt-16 sm:pb-20">
+          <div className="ios-rise rounded-[2rem] border border-white/80 bg-white/65 p-7 sm:p-12 shadow-[0_20px_50px_rgba(74,46,27,0.08)] backdrop-blur-2xl">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="inline-flex items-center rounded-full border border-amber-900/15 bg-amber-100/80 px-3.5 py-1 text-xs font-semibold text-amber-950">
+                Est. 2024 • Fresh Ingredients, Great Experience
+              </span>
+              <span className="inline-flex items-center rounded-full border border-stone-900/10 bg-white/70 px-3 py-1 text-xs font-medium text-stone-600">
+                Samakhusi Townplanning, KTM
+              </span>
+            </div>
+
+            <h1 className="mt-6 max-w-3xl text-4xl font-bold tracking-tight text-stone-900 sm:text-6xl leading-[1.08]">
               Specialty coffee, momos, parathas, and warm Samakhusi hospitality.
             </h1>
-            <p className="text-base leading-relaxed text-stone-300 sm:text-lg">
+
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-stone-600 sm:text-lg">
               Open daily from 05:30 AM to 10:00 PM at Samakhusi Townplanning, Kathmandu—serving
               espresso, V60 hand brews, matcha, breakfast classics, momos, wraps, burgers, and pizzas.
             </p>
-            <div className="flex flex-wrap gap-3 pt-2">
+
+            <div className="mt-8 flex flex-wrap gap-3">
               <a
                 href="#menu"
-                className="rounded-xl bg-amber-500 px-5 py-3 text-sm font-bold text-stone-950 hover:bg-amber-400 transition"
+                className="ios-btn rounded-full bg-[#4A2E1B] px-6 py-3 text-sm font-semibold text-[#FAF6EF] shadow-md shadow-[#4A2E1B]/20 hover:bg-[#3A2314]"
               >
                 Browse Full Menu ({MENU_ITEMS.length} items)
               </a>
               <a
                 href="#club"
-                className="rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10 transition"
+                className="ios-btn rounded-full border border-stone-900/15 bg-white/80 px-6 py-3 text-sm font-semibold text-stone-800 backdrop-blur-md hover:bg-white"
               >
                 Join Lekali Java Club
               </a>
@@ -1252,23 +1298,25 @@ export default function App() {
           </div>
         </section>
 
-        <section id="menu" className="border-t border-white/10 bg-stone-900/40 py-14 sm:py-18">
+        {/* Menu Section */}
+        <section id="menu" className="border-t border-stone-900/10 bg-white/35 py-14 sm:py-20 backdrop-blur-md">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 space-y-8">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-amber-400">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-900/80">
                   Full Café &amp; Kitchen Menu
                 </p>
-                <h2 className="mt-1 text-3xl font-black text-white">
+                <h2 className="mt-1 text-3xl font-bold tracking-tight text-stone-900">
                   Showing {filteredMenu.length} of {MENU_ITEMS.length} Items
                 </h2>
               </div>
+
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search momo, latte, paratha, choila, pizza..."
-                className="w-full sm:w-80 rounded-xl border border-white/15 bg-stone-950 px-4 py-2.5 text-sm text-white placeholder:text-stone-500 focus:border-amber-400 focus:outline-none"
+                className="w-full sm:w-80 rounded-2xl border border-stone-900/15 bg-white/85 px-4 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 shadow-sm backdrop-blur-md focus:border-[#4A2E1B] focus:outline-none"
               />
             </div>
 
@@ -1278,10 +1326,10 @@ export default function App() {
                   key={category}
                   type="button"
                   onClick={() => setSelectedCategory(category)}
-                  className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
+                  className={`ios-btn rounded-full px-4 py-2 text-xs font-semibold transition ${
                     selectedCategory === category
-                      ? "bg-amber-500 text-stone-950"
-                      : "border border-white/10 bg-stone-900 text-stone-300 hover:bg-stone-800"
+                      ? "bg-[#4A2E1B] text-[#FAF6EF] shadow-sm"
+                      : "border border-stone-900/10 bg-white/75 text-stone-700 hover:bg-white"
                   }`}
                 >
                   {category}
@@ -1290,7 +1338,7 @@ export default function App() {
             </div>
 
             {filteredMenu.length === 0 ? (
-              <div className="rounded-2xl border border-white/10 bg-stone-900/70 p-8 text-center text-sm text-stone-400">
+              <div className="rounded-3xl border border-white/80 bg-white/70 p-8 text-center text-sm text-stone-600 backdrop-blur-xl">
                 No menu items match your filter. Try clearing your search or switching categories.
               </div>
             ) : (
@@ -1298,23 +1346,25 @@ export default function App() {
                 {filteredMenu.map((item) => (
                   <article
                     key={item.id}
-                    className="flex flex-col justify-between rounded-2xl border border-white/10 bg-stone-900/80 p-5 hover:border-amber-400/40 transition"
+                    className="ios-card flex flex-col justify-between rounded-3xl border border-white/80 bg-white/70 p-5 shadow-[0_8px_28px_rgba(74,46,27,0.05)] backdrop-blur-xl hover:border-amber-900/25 hover:bg-white/90 hover:shadow-[0_14px_34px_rgba(74,46,27,0.1)]"
                   >
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between gap-2 text-xs">
-                        <span className="font-semibold text-amber-400">{item.section}</span>
+                        <span className="font-semibold text-amber-900">{item.section}</span>
                         {item.badge && (
-                          <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-semibold text-emerald-300">
+                          <span className="rounded-full bg-amber-100 px-2.5 py-0.5 font-semibold text-amber-900 border border-amber-900/10">
                             {item.badge}
                           </span>
                         )}
                       </div>
-                      <h3 className="text-lg font-bold text-white">{item.name}</h3>
-                      <p className="text-sm text-stone-400 leading-relaxed">{item.description}</p>
+                      <h3 className="text-lg font-bold text-stone-900">{item.name}</h3>
+                      <p className="text-sm text-stone-600 leading-relaxed">{item.description}</p>
                     </div>
-                    <div className="mt-5 border-t border-white/10 pt-3 flex items-center justify-between">
-                      <span className="text-xs uppercase tracking-wider text-stone-400">{item.category}</span>
-                      <span className="text-sm font-extrabold text-amber-300">{item.priceLabel}</span>
+                    <div className="mt-5 border-t border-stone-900/10 pt-3 flex items-center justify-between">
+                      <span className="text-[11px] font-medium uppercase tracking-wider text-stone-500">
+                        {item.category}
+                      </span>
+                      <span className="text-sm font-bold text-[#4A2E1B]">{item.priceLabel}</span>
                     </div>
                   </article>
                 ))}
@@ -1323,44 +1373,51 @@ export default function App() {
           </div>
         </section>
 
-        <section className="border-t border-white/10 py-14 sm:py-18">
+        {/* Club & Reservations */}
+        <section className="border-t border-stone-900/10 py-14 sm:py-20">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 grid gap-8 lg:grid-cols-2">
-            <div id="club" className="rounded-3xl border border-white/10 bg-stone-900/70 p-6 sm:p-8 space-y-5">
+            <div
+              id="club"
+              className="ios-card rounded-[2rem] border border-white/80 bg-white/70 p-6 sm:p-8 shadow-[0_14px_40px_rgba(74,46,27,0.06)] backdrop-blur-2xl space-y-5"
+            >
               <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-amber-400">Loyalty &amp; Perks</p>
-                <h2 className="mt-1 text-2xl font-black text-white">Join Lekali Java Club</h2>
-                <p className="mt-1 text-sm text-stone-400">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-900/80">
+                  Loyalty &amp; Perks
+                </p>
+                <h2 className="mt-1 text-2xl font-bold text-stone-900">Join Lekali Java Club</h2>
+                <p className="mt-1 text-sm text-stone-600">
                   Get member offers, seasonal drink drops, and birthday treats.
                 </p>
               </div>
+
               <form onSubmit={handleClubSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-stone-300 mb-1">Full Name</label>
+                  <label className="block text-xs font-semibold text-stone-700 mb-1">Full Name</label>
                   <input
                     required
                     value={clubName}
                     onChange={(e) => setClubName(e.target.value)}
                     placeholder="Your full name"
-                    className="w-full rounded-xl border border-white/15 bg-stone-950 px-4 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
+                    className="w-full rounded-2xl border border-stone-900/15 bg-white/90 px-4 py-2.5 text-sm text-stone-900 focus:border-[#4A2E1B] focus:outline-none"
                   />
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="block text-xs font-semibold text-stone-300 mb-1">Phone Number</label>
+                    <label className="block text-xs font-semibold text-stone-700 mb-1">Phone Number</label>
                     <input
                       required
                       value={clubPhone}
                       onChange={(e) => setClubPhone(e.target.value)}
                       placeholder="+977 9761727987"
-                      className="w-full rounded-xl border border-white/15 bg-stone-950 px-4 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
+                      className="w-full rounded-2xl border border-stone-900/15 bg-white/90 px-4 py-2.5 text-sm text-stone-900 focus:border-[#4A2E1B] focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-stone-300 mb-1">Birthday Month</label>
+                    <label className="block text-xs font-semibold text-stone-700 mb-1">Birthday Month</label>
                     <select
                       value={clubBirthdayMonth}
                       onChange={(e) => setClubBirthdayMonth(e.target.value)}
-                      className="w-full rounded-xl border border-white/15 bg-stone-950 px-4 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
+                      className="w-full rounded-2xl border border-stone-900/15 bg-white/90 px-4 py-2.5 text-sm text-stone-900 focus:border-[#4A2E1B] focus:outline-none"
                     >
                       {[
                         "January", "February", "March", "April", "May", "June",
@@ -1374,98 +1431,109 @@ export default function App() {
                 <button
                   type="submit"
                   disabled={clubSubmitting}
-                  className="w-full rounded-xl bg-amber-500 py-3 text-sm font-bold text-stone-950 hover:bg-amber-400 transition disabled:opacity-50"
+                  className="ios-btn w-full rounded-2xl bg-[#4A2E1B] py-3 text-sm font-semibold text-[#FAF6EF] shadow-sm hover:bg-[#3A2314] disabled:opacity-50"
                 >
                   {clubSubmitting ? "Joining..." : "Join the Club"}
                 </button>
-                {clubStatus && <p className="text-xs font-semibold text-emerald-300">{clubStatus}</p>}
+                {clubStatus && <p className="text-xs font-semibold text-emerald-800">{clubStatus}</p>}
               </form>
             </div>
 
-            <div id="reserve" className="rounded-3xl border border-white/10 bg-stone-900/70 p-6 sm:p-8 space-y-5">
+            <div
+              id="reserve"
+              className="ios-card rounded-[2rem] border border-white/80 bg-white/70 p-6 sm:p-8 shadow-[0_14px_40px_rgba(74,46,27,0.06)] backdrop-blur-2xl space-y-5"
+            >
               <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-amber-400">Courtyard &amp; Indoor</p>
-                <h2 className="mt-1 text-2xl font-black text-white">Reserve a Table</h2>
-                <p className="mt-1 text-sm text-stone-400">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-900/80">
+                  Courtyard &amp; Indoor
+                </p>
+                <h2 className="mt-1 text-2xl font-bold text-stone-900">Reserve a Table</h2>
+                <p className="mt-1 text-sm text-stone-600">
                   Save a spot for morning coffee, brunch, or a group meetup.
                 </p>
               </div>
+
               <form onSubmit={handleReservationSubmit} className="space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="block text-xs font-semibold text-stone-300 mb-1">Guest Name</label>
+                    <label className="block text-xs font-semibold text-stone-700 mb-1">Guest Name</label>
                     <input
                       required
                       value={resName}
                       onChange={(e) => setResName(e.target.value)}
                       placeholder="Your name"
-                      className="w-full rounded-xl border border-white/15 bg-stone-950 px-4 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
+                      className="w-full rounded-2xl border border-stone-900/15 bg-white/90 px-4 py-2.5 text-sm text-stone-900 focus:border-[#4A2E1B] focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-stone-300 mb-1">Phone Number</label>
+                    <label className="block text-xs font-semibold text-stone-700 mb-1">Phone Number</label>
                     <input
                       required
                       value={resPhone}
                       onChange={(e) => setResPhone(e.target.value)}
                       placeholder="+977 9761727987"
-                      className="w-full rounded-xl border border-white/15 bg-stone-950 px-4 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
+                      className="w-full rounded-2xl border border-stone-900/15 bg-white/90 px-4 py-2.5 text-sm text-stone-900 focus:border-[#4A2E1B] focus:outline-none"
                     />
                   </div>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-3">
                   <div>
-                    <label className="block text-xs font-semibold text-stone-300 mb-1">Guests</label>
+                    <label className="block text-xs font-semibold text-stone-700 mb-1">Guests</label>
                     <input
                       type="number"
                       min={1}
                       max={30}
                       value={resGuests}
                       onChange={(e) => setResGuests(e.target.value)}
-                      className="w-full rounded-xl border border-white/15 bg-stone-950 px-4 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
+                      className="w-full rounded-2xl border border-stone-900/15 bg-white/90 px-4 py-2.5 text-sm text-stone-900 focus:border-[#4A2E1B] focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-stone-300 mb-1">Date</label>
+                    <label className="block text-xs font-semibold text-stone-700 mb-1">Date</label>
                     <input
                       type="date"
                       value={resDate}
                       onChange={(e) => setResDate(e.target.value)}
-                      className="w-full rounded-xl border border-white/15 bg-stone-950 px-4 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
+                      className="w-full rounded-2xl border border-stone-900/15 bg-white/90 px-4 py-2.5 text-sm text-stone-900 focus:border-[#4A2E1B] focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-stone-300 mb-1">Time</label>
+                    <label className="block text-xs font-semibold text-stone-700 mb-1">Time</label>
                     <input
                       type="time"
                       value={resTime}
                       onChange={(e) => setResTime(e.target.value)}
-                      className="w-full rounded-xl border border-white/15 bg-stone-950 px-4 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
+                      className="w-full rounded-2xl border border-stone-900/15 bg-white/90 px-4 py-2.5 text-sm text-stone-900 focus:border-[#4A2E1B] focus:outline-none"
                     />
                   </div>
                 </div>
                 <button
                   type="submit"
                   disabled={resSubmitting}
-                  className="w-full rounded-xl bg-amber-500 py-3 text-sm font-bold text-stone-950 hover:bg-amber-400 transition disabled:opacity-50"
+                  className="ios-btn w-full rounded-2xl bg-[#4A2E1B] py-3 text-sm font-semibold text-[#FAF6EF] shadow-sm hover:bg-[#3A2314] disabled:opacity-50"
                 >
                   {resSubmitting ? "Requesting..." : "Request Reservation"}
                 </button>
-                {resStatus && <p className="text-xs font-semibold text-emerald-300">{resStatus}</p>}
+                {resStatus && <p className="text-xs font-semibold text-emerald-800">{resStatus}</p>}
               </form>
             </div>
           </div>
         </section>
       </main>
 
-      <footer id="visit" className="border-t border-white/10 bg-stone-950 py-10 text-sm text-stone-400">
+      <footer id="visit" className="relative z-10 border-t border-stone-900/10 bg-white/60 py-10 text-sm text-stone-600 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6">
-          <div className="space-y-1">
-            <p className="font-bold text-white">Lekali Java (लेकाली जाभा) • Est. 2024</p>
-            <p className="text-xs">Samakhusi Townplanning, Kathmandu • Open Daily 05:30 AM – 10:00 PM</p>
-            <p className="text-xs">Phone: +977 9761727987 • @Lekalijava • www.lekalijava.com</p>
+          <div className="flex items-center gap-3.5">
+            <LekaliLogo className="h-10 w-10 shrink-0" />
+            <div className="space-y-0.5">
+              <p className="font-bold text-stone-900">Lekali Java (लेकाली जाभा) • Est. 2024</p>
+              <p className="text-xs">Samakhusi Townplanning, Kathmandu • Open Daily 05:30 AM – 10:00 PM</p>
+              <p className="text-xs">Phone: +977 9761727987 • @Lekalijava • www.lekalijava.com</p>
+            </div>
           </div>
-          <p className="text-xs">© {new Date().getFullYear()} Lekali Java. All rights reserved.</p>
+          <p className="text-xs text-stone-500">
+            © {new Date().getFullYear()} Lekali Java. All rights reserved.
+          </p>
         </div>
       </footer>
     </div>
