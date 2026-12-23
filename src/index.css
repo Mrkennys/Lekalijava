@@ -6,41 +6,79 @@
   html {
     scroll-behavior: smooth;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    background-color: #faf6ef;
+    color: #23150e;
   }
 }
 
-@keyframes iosRise {
-  0% {
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.glass-panel {
+  background: rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 14px 36px rgba(58, 35, 20, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.espresso-btn {
+  background: linear-gradient(180deg, #8f5a2c 0%, #4a2b16 100%);
+  color: #faf6ef;
+  box-shadow:
+    0 8px 20px rgba(74, 43, 22, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), filter 0.14s ease;
+}
+
+.espresso-btn:hover {
+  filter: brightness(1.06);
+}
+
+.espresso-btn:active {
+  transform: scale(0.96);
+}
+
+.ios-lift {
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.ios-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px rgba(58, 35, 20, 0.09);
+}
+
+.ios-tap {
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease;
+}
+
+.ios-tap:active {
+  transform: scale(0.96);
+}
+
+@keyframes fadeRise {
+  from {
     opacity: 0;
-    transform: translateY(14px) scale(0.985);
+    transform: translateY(10px) scale(0.99);
   }
-  100% {
+  to {
     opacity: 1;
     transform: translateY(0) scale(1);
   }
 }
 
-.ios-rise {
-  animation: iosRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.ios-card {
-  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-              border-color 0.25s ease,
-              background-color 0.25s ease;
-}
-
-.ios-card:hover {
-  transform: translateY(-3px);
-}
-
-.ios-btn {
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-              background-color 0.2s ease;
-}
-
-.ios-btn:active {
-  transform: scale(0.96);
+.anim-rise {
+  animation: fadeRise 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
