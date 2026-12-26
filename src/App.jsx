@@ -36,7 +36,6 @@ const CATEGORY_ORDER = [
   "Bakery",
 ];
 
-// Fallback menu if live ERP API is temporarily unreachable
 const FALLBACK_MENU = [
   { id: "es-3", name: "Cappuccino", category: "Coffee", station: "BOT", priceNpr: 180 },
   { id: "es-4", name: "Cafe Latte", category: "Coffee", station: "BOT", priceNpr: 210 },
@@ -59,7 +58,6 @@ const MONTHS = [
 function getNepalOpenStatus() {
   const npt = new Date(Date.now() + NEPAL_OFFSET_MS);
   const mins = npt.getUTCHours() * 60 + npt.getUTCMinutes();
-  // Open 05:30 AM (330) to 10:00 PM (1320)
   return mins >= 330 && mins < 1320;
 }
 
@@ -67,20 +65,39 @@ function getNepalTodayIso() {
   return new Date(Date.now() + NEPAL_OFFSET_MS).toISOString().slice(0, 10);
 }
 
-function BrandLogo({ size = "h-11 w-11" }) {
+function BrandWordmark({ heightClass = "h-8 sm:h-9" }) {
+  const [failed, setFailed] = useState(false);
+  if (!failed) {
+    return (
+      <img
+        src="/logo-wordmark.png"
+        alt="Lekali Java"
+        onError={() => setFailed(true)}
+        className={`${heightClass} w-auto rounded-lg bg-white px-2 py-1 object-contain shadow-2xs ring-1 ring-stone-900/10`}
+      />
+    );
+  }
+  return (
+    <span className="font-serif-brand text-xl font-bold tracking-tight text-[#3A1F0D]">
+      Lekali Java
+    </span>
+  );
+}
+
+function BrandSquareIcon({ size = "h-11 w-11" }) {
   const [failed, setFailed] = useState(false);
   if (!failed) {
     return (
       <img
         src="/logo-icon.png"
-        alt="Lekali Java"
+        alt="Lekali Java Emblem"
         onError={() => setFailed(true)}
-        className={`${size} shrink-0 rounded-[22%] object-cover shadow-sm ring-1 ring-black/10`}
+        className={`${size} shrink-0 rounded-[24%] bg-white p-1 object-contain shadow-sm ring-1 ring-stone-900/10`}
       />
     );
   }
   return (
-    <div className={`${size} shrink-0 rounded-[22%] bg-[#4A2A12] text-[#FAF6EF] flex items-center justify-center font-black`}>
+    <div className={`${size} shrink-0 rounded-[24%] bg-[#4A2A12] text-[#FAF6EF] flex items-center justify-center font-black`}>
       LJ
     </div>
   );
@@ -117,7 +134,6 @@ export default function App() {
     return () => clearInterval(timer);
   }, []);
 
-  // Fetch live public menu from Cloudflare D1 via erp.lekalijava.com
   useEffect(() => {
     let active = true;
     fetch(`${ERP_API}/menu?public=1`, { cache: "no-store" })
@@ -265,26 +281,27 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
-      {/* STICKY NAVBAR */}
-      <header className="sticky top-0 z-40 border-b border-white/80 bg-[#FAF5EC]/85 backdrop-blur-xl">
+    <div className="min-h-screen flex flex-col pb-20 md:pb-0">
+      {/* GLOSSY FROSTED NAVBAR */}
+      <header className="sticky top-0 z-40 border-b border-white/80 bg-[#FAF5EC]/88 backdrop-blur-xl shadow-2xs">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <a href="#top" className="flex items-center gap-3">
-            <BrandLogo size="h-11 w-11" />
-            <div>
-              <p className="font-serif-brand text-lg sm:text-xl font-bold leading-none text-[#3A1F0D]">
-                Lekali Java
-              </p>
-              <p className="mt-0.5 flex items-center gap-1.5 text-[11px] font-bold text-stone-600">
-                <span className={`h-2 w-2 rounded-full ${isOpenNow ? "bg-emerald-500" : "bg-rose-500"}`} />
-                <span>{isOpenNow ? "Open Now" : "Closed"} • 5:30 AM – 10:00 PM</span>
-              </p>
-            </div>
+          <a href="#top" className="flex items-center gap-2.5 min-w-0">
+            <BrandWordmark heightClass="h-9 sm:h-10" />
+            <span
+              className={`hidden sm:inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-extrabold border ${
+                isOpenNow
+                  ? "bg-emerald-50 text-emerald-900 border-emerald-200"
+                  : "bg-rose-50 text-rose-900 border-rose-200"
+              }`}
+            >
+              <span className={`h-2 w-2 rounded-full ${isOpenNow ? "bg-emerald-500" : "bg-rose-500"}`} />
+              {isOpenNow ? "Open Now" : "Closed"}
+            </span>
           </a>
 
           <nav className="hidden md:flex items-center gap-6 text-sm font-bold text-stone-700">
             <a href="#menu" className="hover:text-[#4A2A12] transition-colors">Menu</a>
-            <a href="#reserve" className="hover:text-[#4A2A12] transition-colors">Reserve a Table</a>
+            <a href="#reserve" className="hover:text-[#4A2A12] transition-colors">Reserve</a>
             <a href="#club" className="hover:text-[#4A2A12] transition-colors">Java Club</a>
             <a href="#visit" className="hover:text-[#4A2A12] transition-colors">Visit Us</a>
           </nav>
@@ -297,49 +314,57 @@ export default function App() {
 
       <main id="top" className="flex-1">
         {/* HERO SECTION */}
-        <section className="mx-auto max-w-6xl px-4 pt-10 pb-12 sm:px-6 sm:pt-16">
-          <div className="glass-panel rounded-[2.2rem] p-7 sm:p-12 grid gap-8 lg:grid-cols-12 items-center">
+        <section className="mx-auto max-w-6xl px-4 pt-8 pb-10 sm:px-6 sm:pt-14">
+          <div className="glass-panel rounded-[2.2rem] p-6 sm:p-11 grid gap-8 lg:grid-cols-12 items-center">
             <div className="lg:col-span-7 space-y-5">
-              <span className="inline-flex items-center gap-2 rounded-full bg-amber-100/90 border border-amber-200 px-4 py-1.5 text-xs font-extrabold text-[#5C3618]">
-                📍 Samakhusi Townplanning, Kathmandu
-              </span>
-              <h1 className="font-serif-brand text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.08] tracking-tight text-[#2A170A]">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100/90 border border-amber-200 px-3.5 py-1.5 text-xs font-extrabold text-[#5C3618]">
+                  📍 Samakhusi Townplanning, Kathmandu
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-stone-200 px-3 py-1.5 text-xs font-bold text-stone-600">
+                  ⏰ 5:30 AM – 10:00 PM
+                </span>
+              </div>
+
+              <h1 className="font-serif-brand text-3xl sm:text-5xl lg:text-[3.4rem] font-bold leading-[1.08] tracking-tight text-[#2A170A]">
                 Himalayan Coffee, Fresh Kitchen &amp; Courtyard Calm.
               </h1>
+
               <p className="text-sm sm:text-base font-medium leading-relaxed text-stone-600 max-w-xl">
                 Single-origin espresso, ceremonial matcha, cold-pressed juices, and comforting Kathmandu favorites—served across our Inside Lounge, Garden Courtyard, and Rooftop.
               </p>
+
               <div className="flex flex-wrap gap-3 pt-1">
                 <a href="#menu" className="espresso-btn rounded-2xl px-6 py-3.5 text-sm font-extrabold">
                   Explore Live Menu ({menu.length})
                 </a>
-                <a href="#reserve" className="ios-tap rounded-2xl border border-stone-300 bg-white px-6 py-3.5 text-sm font-extrabold text-[#3A1F0D] shadow-sm hover:bg-stone-50">
+                <a href="#reserve" className="ios-tap gloss-surface rounded-2xl px-6 py-3.5 text-sm font-extrabold text-[#3A1F0D]">
                   Reserve a Seat
                 </a>
               </div>
             </div>
 
             <div className="lg:col-span-5 grid grid-cols-2 gap-3">
-              <div className="rounded-3xl bg-[#3A1F0D] p-5 text-[#FAF5EC] space-y-2 shadow-lg">
-                <BrandLogo size="h-12 w-12" />
+              <div className="rounded-3xl bg-gradient-to-br from-[#5A3418] to-[#2B1609] p-5 text-[#FAF5EC] space-y-2 shadow-lg border border-amber-900/40">
+                <BrandSquareIcon size="h-12 w-12" />
                 <p className="font-serif-brand text-lg font-bold pt-2">3 Seating Zones</p>
-                <p className="text-xs text-amber-100/80">Inside Lounge (F1–F20), Courtyard Garden (G1–G15) &amp; Rooftop (R1–R8).</p>
+                <p className="text-xs text-amber-100/85">Inside Lounge (F1–F20), Courtyard (G1–G15) &amp; Rooftop (R1–R8).</p>
               </div>
-              <div className="rounded-3xl bg-white p-5 border border-stone-200/80 space-y-2 shadow-sm">
+              <div className="gloss-surface rounded-3xl p-5 space-y-2">
                 <span className="text-3xl">☕</span>
                 <p className="font-serif-brand text-lg font-bold text-[#3A1F0D] pt-2">Early Mornings</p>
                 <p className="text-xs text-stone-600">Fresh pours starting 5:30 AM daily through 10:00 PM.</p>
               </div>
-              <div className="col-span-2 rounded-3xl bg-amber-50/90 border border-amber-200/80 p-5 flex items-center justify-between gap-4">
+              <div className="col-span-2 rounded-3xl bg-gradient-to-r from-amber-50 to-orange-50/80 border border-amber-200/90 p-5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-xs font-extrabold uppercase tracking-wider text-[#9A602E]">Live Kitchen &amp; Bar Sync</p>
+                  <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#9A602E]">Live Kitchen &amp; Bar Sync</p>
                   <p className="text-sm font-bold text-[#2A170A] mt-0.5">
                     {menuSource === "live"
-                      ? `● Showing ${menu.length} live in-stock items from Lekali Java`
-                      : `Showing ${menu.length} signature menu favorites`}
+                      ? `● ${menu.length} live in-stock items from Lekali Java`
+                      : `${menu.length} signature menu favorites`}
                   </p>
                 </div>
-                <a href="#club" className="ios-tap shrink-0 rounded-full bg-white border border-amber-300 px-4 py-2 text-xs font-black text-[#4A2A12]">
+                <a href="#club" className="ios-tap shrink-0 rounded-full bg-white border border-amber-300 px-4 py-2 text-xs font-black text-[#4A2A12] shadow-2xs">
                   Join Club →
                 </a>
               </div>
@@ -348,7 +373,7 @@ export default function App() {
         </section>
 
         {/* LIVE SYNCED MENU SECTION */}
-        <section id="menu" className="mx-auto max-w-6xl px-4 py-10 sm:px-6 space-y-6">
+        <section id="menu" className="mx-auto max-w-6xl px-4 py-8 sm:px-6 space-y-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#9A602E]">Crafted Fresh Daily</p>
@@ -358,7 +383,7 @@ export default function App() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search coffee, mo:mo, juice, cake..."
-              className="w-full sm:w-72 rounded-2xl border border-stone-300 bg-white px-4 py-3 text-sm font-semibold shadow-sm focus:border-[#4A2A12] focus:outline-none"
+              className="gloss-input w-full sm:w-72 rounded-2xl px-4 py-3 text-sm font-semibold"
             />
           </div>
 
@@ -372,7 +397,7 @@ export default function App() {
                 className={`ios-tap rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-extrabold whitespace-nowrap border ${
                   selectedCategory === name
                     ? "espresso-btn border-transparent"
-                    : "bg-white text-stone-700 border-stone-200 hover:bg-stone-50"
+                    : "gloss-surface text-stone-700"
                 }`}
               >
                 {CATEGORY_ICONS[name] || "🍽️"} {name === "ALL" ? "All Items" : name}{" "}
@@ -381,7 +406,6 @@ export default function App() {
             ))}
           </div>
 
-          {/* Menu Cards Grouped by Category */}
           {groupedMenu.length === 0 ? (
             <div className="glass-panel rounded-3xl p-10 text-center text-sm font-bold text-stone-500">
               No menu items matched "{search}". Try another keyword.
@@ -394,25 +418,36 @@ export default function App() {
                     <h3 className="font-serif-brand text-xl sm:text-2xl font-bold text-[#3A1F0D]">
                       {CATEGORY_ICONS[catName] || "🍽️"} {catName}
                     </h3>
-                    <span className="text-xs font-bold text-stone-500">{items.length} items</span>
+                    <span className="rounded-full bg-white/80 border border-stone-200 px-3 py-0.5 text-xs font-bold text-stone-600">
+                      {items.length} items
+                    </span>
                   </div>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    {items.map((item) => (
-                      <div
-                        key={item.id}
-                        className="glass-panel rounded-2xl p-4 flex items-center justify-between gap-3 hover:shadow-md transition-shadow"
-                      >
-                        <div className="min-w-0">
-                          <p className="text-sm sm:text-base font-extrabold text-[#23150E] truncate">{item.name}</p>
-                          <p className="text-[11px] font-semibold text-stone-500 mt-0.5">
-                            {item.station === "BOT" ? "Bar & Coffee" : "Fresh Kitchen"}
-                          </p>
+                    {items.map((item) => {
+                      const isBar = item.station === "BOT";
+                      return (
+                        <div
+                          key={item.id}
+                          className="glass-panel rounded-2xl p-4 flex items-center justify-between gap-3 hover:shadow-md transition-shadow"
+                        >
+                          <div className="min-w-0">
+                            <p className="text-sm sm:text-base font-extrabold text-[#23150E] truncate">{item.name}</p>
+                            <span
+                              className={`inline-block mt-1 rounded-full px-2.5 py-0.5 text-[10px] font-black ${
+                                isBar
+                                  ? "bg-sky-50 text-sky-900 border border-sky-200"
+                                  : "bg-amber-50 text-amber-900 border border-amber-200"
+                              }`}
+                            >
+                              {isBar ? "☕ Bar & Coffee" : "🍳 Fresh Kitchen"}
+                            </span>
+                          </div>
+                          <span className="shrink-0 rounded-xl bg-amber-50 border border-amber-200/90 px-3 py-1.5 text-sm font-black text-[#4A2A12] tabular-nums">
+                            NPR {item.priceNpr}
+                          </span>
                         </div>
-                        <span className="shrink-0 rounded-xl bg-amber-50 border border-amber-200 px-3 py-1.5 text-sm font-black text-[#4A2A12]">
-                          NPR {item.priceNpr}
-                        </span>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               ))}
@@ -421,8 +456,7 @@ export default function App() {
         </section>
 
         {/* TABLE RESERVATION + LEKALI JAVA CLUB */}
-        <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 grid gap-6 lg:grid-cols-2">
-          {/* Reserve a Table */}
+        <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 grid gap-6 lg:grid-cols-2">
           <div id="reserve" className="glass-panel rounded-[2rem] p-6 sm:p-8 space-y-5">
             <div>
               <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#9A602E]">Instant POS Sync</p>
@@ -438,26 +472,26 @@ export default function App() {
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label className="block text-xs font-bold text-stone-700 mb-1">Full Name *</label>
-                  <input required value={bookName} onChange={(e) => setBookName(e.target.value)} placeholder="Your name" className="w-full rounded-2xl border border-stone-300 bg-white px-4 py-3 font-semibold" />
+                  <input required value={bookName} onChange={(e) => setBookName(e.target.value)} placeholder="Your name" className="gloss-input w-full rounded-2xl px-4 py-3 font-semibold" />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-stone-700 mb-1">Phone Number *</label>
-                  <input required value={bookPhone} onChange={(e) => setBookPhone(e.target.value)} placeholder="98XXXXXXXX" className="w-full rounded-2xl border border-stone-300 bg-white px-4 py-3 font-semibold" />
+                  <input required value={bookPhone} onChange={(e) => setBookPhone(e.target.value)} placeholder="98XXXXXXXX" className="gloss-input w-full rounded-2xl px-4 py-3 font-semibold" />
                 </div>
               </div>
 
-              <div className="grid gap-3 grid-cols-3">
+              <div className="grid gap-2.5 grid-cols-3">
                 <div>
                   <label className="block text-xs font-bold text-stone-700 mb-1">Guests</label>
-                  <input type="number" min="1" max="30" value={bookGuests} onChange={(e) => setBookGuests(e.target.value)} className="w-full rounded-2xl border border-stone-300 bg-white px-3.5 py-3 font-bold" />
+                  <input type="number" min="1" max="30" value={bookGuests} onChange={(e) => setBookGuests(e.target.value)} className="gloss-input w-full rounded-2xl px-3 py-3 font-bold" />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-stone-700 mb-1">Date</label>
-                  <input type="date" value={bookDate} onChange={(e) => setBookDate(e.target.value)} className="w-full rounded-2xl border border-stone-300 bg-white px-3 py-3 font-semibold" />
+                  <input type="date" value={bookDate} onChange={(e) => setBookDate(e.target.value)} className="gloss-input w-full rounded-2xl px-2.5 py-3 text-xs sm:text-sm font-semibold" />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-stone-700 mb-1">Time</label>
-                  <input type="time" value={bookTime} onChange={(e) => setBookTime(e.target.value)} className="w-full rounded-2xl border border-stone-300 bg-white px-3 py-3 font-semibold" />
+                  <input type="time" value={bookTime} onChange={(e) => setBookTime(e.target.value)} className="gloss-input w-full rounded-2xl px-2.5 py-3 text-xs sm:text-sm font-semibold" />
                 </div>
               </div>
 
@@ -481,7 +515,7 @@ export default function App() {
 
               <div>
                 <label className="block text-xs font-bold text-stone-700 mb-1">Special Request (Optional)</label>
-                <input value={bookNotes} onChange={(e) => setBookNotes(e.target.value)} placeholder="Birthday table, quiet work corner..." className="w-full rounded-2xl border border-stone-300 bg-white px-4 py-3" />
+                <input value={bookNotes} onChange={(e) => setBookNotes(e.target.value)} placeholder="Birthday table, quiet work corner..." className="gloss-input w-full rounded-2xl px-4 py-3" />
               </div>
 
               {bookStatus && (
@@ -496,7 +530,6 @@ export default function App() {
             </form>
           </div>
 
-          {/* Lekali Java Club */}
           <div id="club" className="glass-panel rounded-[2rem] p-6 sm:p-8 space-y-5 flex flex-col justify-between">
             <div className="space-y-5">
               <div>
@@ -512,20 +545,20 @@ export default function App() {
               <form onSubmit={handleClubSubmit} className="space-y-3.5 text-sm">
                 <div>
                   <label className="block text-xs font-bold text-stone-700 mb-1">Full Name *</label>
-                  <input required value={clubName} onChange={(e) => setClubName(e.target.value)} placeholder="Your full name" className="w-full rounded-2xl border border-stone-300 bg-white px-4 py-3 font-semibold" />
+                  <input required value={clubName} onChange={(e) => setClubName(e.target.value)} placeholder="Your full name" className="gloss-input w-full rounded-2xl px-4 py-3 font-semibold" />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-stone-700 mb-1">Phone Number *</label>
-                  <input required value={clubPhone} onChange={(e) => setClubPhone(e.target.value)} placeholder="98XXXXXXXX" className="w-full rounded-2xl border border-stone-300 bg-white px-4 py-3 font-semibold" />
+                  <input required value={clubPhone} onChange={(e) => setClubPhone(e.target.value)} placeholder="98XXXXXXXX" className="gloss-input w-full rounded-2xl px-4 py-3 font-semibold" />
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
                     <label className="block text-xs font-bold text-stone-700 mb-1">Email (Optional)</label>
-                    <input type="email" value={clubEmail} onChange={(e) => setClubEmail(e.target.value)} placeholder="you@email.com" className="w-full rounded-2xl border border-stone-300 bg-white px-4 py-3" />
+                    <input type="email" value={clubEmail} onChange={(e) => setClubEmail(e.target.value)} placeholder="you@email.com" className="gloss-input w-full rounded-2xl px-4 py-3" />
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-stone-700 mb-1">Birthday Month</label>
-                    <select value={clubBirthday} onChange={(e) => setClubBirthday(e.target.value)} className="w-full rounded-2xl border border-stone-300 bg-white px-4 py-3 font-semibold">
+                    <select value={clubBirthday} onChange={(e) => setClubBirthday(e.target.value)} className="gloss-input w-full rounded-2xl px-4 py-3 font-semibold">
                       <option value="">Select month...</option>
                       {MONTHS.map((m) => (
                         <option key={m} value={m}>{m}</option>
@@ -561,17 +594,14 @@ export default function App() {
               </p>
             </div>
             <div className="flex flex-wrap gap-2.5">
-              <a
-                href="tel:+9779761727987"
-                className="espresso-btn rounded-2xl px-5 py-3 text-xs sm:text-sm font-extrabold"
-              >
+              <a href="tel:+9779761727987" className="espresso-btn rounded-2xl px-5 py-3 text-xs sm:text-sm font-extrabold">
                 📞 Call Café
               </a>
               <a
                 href="https://maps.google.com/?q=Lekali+Java+Samakhusi+Kathmandu"
                 target="_blank"
                 rel="noreferrer"
-                className="ios-tap rounded-2xl border border-stone-300 bg-white px-5 py-3 text-xs sm:text-sm font-extrabold text-[#3A1F0D]"
+                className="ios-tap gloss-surface rounded-2xl px-5 py-3 text-xs sm:text-sm font-extrabold text-[#3A1F0D]"
               >
                 🗺️ Open in Google Maps
               </a>
@@ -580,16 +610,33 @@ export default function App() {
         </section>
       </main>
 
-      <footer className="border-t border-stone-300/60 bg-white/60 py-6 text-center text-xs font-semibold text-stone-500">
-        <div className="mx-auto flex max-w-6xl flex-col sm:flex-row items-center justify-between gap-2 px-4 sm:px-6">
-          <div className="flex items-center gap-2">
-            <BrandLogo size="h-7 w-7" />
-            <span className="font-black text-[#3A1F0D]">Lekali Java</span>
+      <footer className="border-t border-stone-300/60 bg-white/70 py-6 text-center text-xs font-semibold text-stone-500">
+        <div className="mx-auto flex max-w-6xl flex-col sm:flex-row items-center justify-between gap-3 px-4 sm:px-6">
+          <div className="flex items-center gap-2.5">
+            <BrandWordmark heightClass="h-7" />
             <span>• Samakhusi, Kathmandu</span>
           </div>
           <p>Powered by Kenish Shrestha • www.lekalijava.com</p>
         </div>
       </footer>
+
+      {/* Mobile One-Thumb Quick Dock */}
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-white/80 bg-[#FAF5EC]/95 backdrop-blur-xl px-2 pt-2 pb-safe">
+        <div className="grid grid-cols-4 gap-1.5 text-[11px] font-black">
+          <a href="#menu" className="ios-tap gloss-surface rounded-2xl py-2.5 text-center text-[#3A1F0D]">
+            ☕ Menu
+          </a>
+          <a href="#reserve" className="ios-tap espresso-btn rounded-2xl py-2.5 text-center">
+            📅 Book
+          </a>
+          <a href="#club" className="ios-tap gloss-surface rounded-2xl py-2.5 text-center text-[#3A1F0D]">
+            ⭐ Club
+          </a>
+          <a href="tel:+9779761727987" className="ios-tap gloss-surface rounded-2xl py-2.5 text-center text-emerald-900">
+            📞 Call
+          </a>
+        </div>
+      </nav>
     </div>
   );
 }
